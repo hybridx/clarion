@@ -1,0 +1,63 @@
+# Alternate compose file for OpenAI provider
+# Usage: podman-compose -f podman-compose.openai.yml up -d
+#
+# Requires: OPENAI_API_KEY environment variable
+# Example: OPENAI_API_KEY=sk-xxx podman-compose -f podman-compose.openai.yml up -d
+
+version: "3.8"
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: clarion-db
+    environment:
+      POSTGRES_USER: clarion
+      POSTGRES_PASSWORD: clarion
+      POSTGRES_DB: clarion
+    volumes:
+      - clarion-db-data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U clarion -d clarion"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: clarion-backend
+    environment:
+      DATABASE_URL: postgresql://clarion:clarion@db:5432/clarion
+      
+      # Use OpenAI provider
+      AI_PROVIDER: openai
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      OPENAI_EMBEDDING_MODEL: ${OPENAI_EMBEDDING_MODEL:-text-embedding-3-small}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: clarion-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  clarion-db-data:
+

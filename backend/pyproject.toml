@@ -1,0 +1,39 @@
+[tool.poetry]
+name = "clarion"
+version = "1.0.0"
+description = "Personal Knowledge Base with AI-powered expansion and semantic search"
+authors = ["Clarion"]
+readme = "README.md"
+packages = [{include = "app"}]
+
+[tool.poetry.dependencies]
+python = "^3.12"
+fastapi = "^0.109.2"
+uvicorn = {extras = ["standard"], version = "^0.27.1"}
+sqlalchemy = "^2.0.25"
+psycopg2-binary = "^2.9.9"
+pgvector = "^0.2.5"
+pydantic = "^2.6.1"
+pydantic-settings = "^2.1.0"
+httpx = "^0.26.0"
+
+[tool.poetry.group.dev.dependencies]
+ruff = "^0.2.1"
+mypy = "^1.8.0"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true
+

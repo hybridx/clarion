@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clarion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0a0b;
+      --bg-secondary: #111113;
+      --bg-tertiary: #18181b;
+      --border: #27272a;
+      --text-primary: #fafafa;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent: #f59e0b;
+      --accent-dim: #78350f;
+      --success: #22c55e;
+      --error: #ef4444;
+      --font-serif: 'Newsreader', Georgia, serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-serif);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 2rem;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    h1::before {
+      content: '';
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+    }
+
+    .status {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    .status-dot.healthy { background: var(--success); }
+    .status-dot.error { background: var(--error); }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    @media (max-width: 900px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-secondary);
+    }
+
+    .panel-content {
+      padding: 1.25rem;
+    }
+
+    /* Form Styles */
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    input, textarea {
+      width: 100%;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem;
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      color: var(--text-primary);
+      transition: border-color 0.2s;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    textarea {
+      min-height: 150px;
+      resize: vertical;
+    }
+
+    button {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 0.75rem 1.25rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg-primary);
+    }
+
+    .btn-primary:hover {
+      background: #fbbf24;
+    }
+
+    .btn-secondary {
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--border);
+      color: var(--text-primary);
+    }
+
+    .btn-small {
+      padding: 0.4rem 0.75rem;
+      font-size: 0.7rem;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    /* Notes List */
+    .notes-list {
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    .note-item {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .note-item:last-child {
+      border-bottom: none;
+    }
+
+    .note-item:hover {
+      background: var(--bg-tertiary);
+    }
+
+    .note-item.active {
+      background: var(--accent-dim);
+      border-left: 2px solid var(--accent);
+    }
+
+    .note-title {
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .note-meta {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    /* Note Detail */
+    .note-detail {
+      display: none;
+    }
+
+    .note-detail.active {
+      display: block;
+    }
+
+    .section {
+      margin-bottom: 1.5rem;
+    }
+
+    .section-title {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .section-content {
+      background: var(--bg-tertiary);
+      border-radius: 6px;
+      padding: 1rem;
+      font-size: 0.95rem;
+      white-space: pre-wrap;
+    }
+
+    .section-content.ai-text {
+      border-left: 2px solid var(--accent);
+    }
+
+    /* Related Notes */
+    .related-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .related-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.5rem 0.75rem;
+      background: var(--bg-tertiary);
+      border-radius: 4px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .related-item:hover {
+      background: var(--border);
+    }
+
+    .similarity-badge {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      padding: 0.2rem 0.4rem;
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-radius: 3px;
+    }
+
+    /* Loading & Messages */
+    .loading {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .message {
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      margin-bottom: 1rem;
+    }
+
+    .message.success {
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid var(--success);
+      color: var(--success);
+    }
+
+    .message.error {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid var(--error);
+      color: var(--error);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: var(--text-muted);
+    }
+
+    .empty-state-icon {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Clarion</h1>
+      <div class="status" id="status">
+        <span class="status-dot"></span>
+        <span>Checking...</span>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <!-- Left Panel: Create & List -->
+      <div>
+        <div class="panel" style="margin-bottom: 1.5rem;">
+          <div class="panel-header">New Note</div>
+          <div class="panel-content">
+            <div id="create-message"></div>
+            <form id="create-form">
+              <div class="form-group">
+                <label for="title">Title</label>
+                <input type="text" id="title" name="title" placeholder="Brief title..." required>
+              </div>
+              <div class="form-group">
+                <label for="raw_text">Note</label>
+                <textarea id="raw_text" name="raw_text" placeholder="Write your rough notes here..." required></textarea>
+              </div>
+              <div class="btn-group">
+                <button type="submit" class="btn-primary">Save Note</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">Notes</div>
+          <div class="notes-list" id="notes-list">
+            <div class="empty-state">
+              <div class="empty-state-icon">📝</div>
+              <p>No notes yet</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Panel: Note Detail -->
+      <div class="panel">
+        <div class="panel-header">Note Detail</div>
+        <div class="panel-content">
+          <div id="note-placeholder" class="empty-state">
+            <div class="empty-state-icon">👈</div>
+            <p>Select a note to view details</p>
+          </div>
+          <div id="note-detail" class="note-detail">
+            <div id="detail-message"></div>
+            
+            <div class="section">
+              <div class="section-title">Original Note</div>
+              <div class="section-content" id="detail-raw"></div>
+            </div>
+
+            <div class="section" id="ai-section" style="display: none;">
+              <div class="section-title">AI Expanded</div>
+              <div class="section-content ai-text" id="detail-ai"></div>
+            </div>
+
+            <div class="btn-group">
+              <button class="btn-secondary btn-small" id="btn-expand">Expand with AI</button>
+              <button class="btn-secondary btn-small" id="btn-embed">Generate Embedding</button>
+              <button class="btn-secondary btn-small" id="btn-delete" style="color: var(--error);">Delete</button>
+            </div>
+
+            <div class="section" id="similar-section" style="margin-top: 1.5rem; display: none;">
+              <div class="section-title">Similar Notes</div>
+              <div class="related-list" id="similar-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = 'http://localhost:8000';
+    let currentNoteId = null;
+
+    // Utility functions
+    function showMessage(containerId, message, type = 'success') {
+      const container = document.getElementById(containerId);
+      container.innerHTML = `<div class="message ${type}">${message}</div>`;
+      setTimeout(() => container.innerHTML = '', 4000);
+    }
+
+    function formatDate(dateStr) {
+      return new Date(dateStr).toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    // Check API health
+    async function checkHealth() {
+      const statusEl = document.getElementById('status');
+      try {
+        const res = await fetch(`${API}/health`);
+        const data = await res.json();
+        const dot = statusEl.querySelector('.status-dot');
+        const text = statusEl.querySelector('span:last-child');
+        
+        if (data.ollama?.connected) {
+          dot.className = 'status-dot healthy';
+          text.textContent = 'Connected';
+        } else {
+          dot.className = 'status-dot error';
+          text.textContent = 'Ollama offline';
+        }
+      } catch (e) {
+        statusEl.querySelector('.status-dot').className = 'status-dot error';
+        statusEl.querySelector('span:last-child').textContent = 'API offline';
+      }
+    }
+
+    // Load notes list
+    async function loadNotes() {
+      try {
+        const res = await fetch(`${API}/notes/`);
+        const notes = await res.json();
+        const list = document.getElementById('notes-list');
+        
+        if (notes.length === 0) {
+          list.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📝</div><p>No notes yet</p></div>';
+          return;
+        }
+        
+        list.innerHTML = notes.map(note => `
+          <div class="note-item ${note.id === currentNoteId ? 'active' : ''}" data-id="${note.id}">
+            <div class="note-title">${escapeHtml(note.title)}</div>
+            <div class="note-meta">${formatDate(note.created_at)}</div>
+          </div>
+        `).join('');
+        
+        // Add click handlers
+        list.querySelectorAll('.note-item').forEach(item => {
+          item.addEventListener('click', () => loadNote(item.dataset.id));
+        });
+      } catch (e) {
+        console.error('Failed to load notes:', e);
+      }
+    }
+
+    // Load single note
+    async function loadNote(id) {
+      currentNoteId = id;
+      
+      // Update active state in list
+      document.querySelectorAll('.note-item').forEach(item => {
+        item.classList.toggle('active', item.dataset.id === id);
+      });
+      
+      try {
+        const res = await fetch(`${API}/notes/${id}/full`);
+        const note = await res.json();
+        
+        document.getElementById('note-placeholder').style.display = 'none';
+        document.getElementById('note-detail').classList.add('active');
+        
+        document.getElementById('detail-raw').textContent = note.raw_text;
+        
+        const aiSection = document.getElementById('ai-section');
+        if (note.ai_text) {
+          document.getElementById('detail-ai').textContent = note.ai_text;
+          aiSection.style.display = 'block';
+        } else {
+          aiSection.style.display = 'none';
+        }
+        
+        // Show similar notes
+        const similarSection = document.getElementById('similar-section');
+        const similarList = document.getElementById('similar-list');
+        
+        if (note.similar_notes && note.similar_notes.length > 0) {
+          similarList.innerHTML = note.similar_notes.map(n => `
+            <div class="related-item" data-id="${n.id}">
+              <span>${escapeHtml(n.title)}</span>
+              <span class="similarity-badge">${(n.similarity * 100).toFixed(0)}%</span>
+            </div>
+          `).join('');
+          
+          similarList.querySelectorAll('.related-item').forEach(item => {
+            item.addEventListener('click', () => loadNote(item.dataset.id));
+          });
+          
+          similarSection.style.display = 'block';
+        } else {
+          similarSection.style.display = 'none';
+        }
+      } catch (e) {
+        showMessage('detail-message', 'Failed to load note', 'error');
+      }
+    }
+
+    // Create note
+    document.getElementById('create-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const title = document.getElementById('title').value.trim();
+      const raw_text = document.getElementById('raw_text').value.trim();
+      
+      try {
+        const res = await fetch(`${API}/notes/`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title, raw_text })
+        });
+        
+        if (res.ok) {
+          document.getElementById('create-form').reset();
+          showMessage('create-message', 'Note created');
+          loadNotes();
+        } else {
+          throw new Error('Failed to create note');
+        }
+      } catch (e) {
+        showMessage('create-message', 'Failed to create note', 'error');
+      }
+    });
+
+    // Expand note
+    document.getElementById('btn-expand').addEventListener('click', async () => {
+      if (!currentNoteId) return;
+      
+      const btn = document.getElementById('btn-expand');
+      btn.disabled = true;
+      btn.textContent = 'Expanding...';
+      
+      try {
+        const res = await fetch(`${API}/notes/${currentNoteId}/expand`, { method: 'POST' });
+        if (res.ok) {
+          showMessage('detail-message', 'Note expanded');
+          loadNote(currentNoteId);
+        } else {
+          throw new Error('Expansion failed');
+        }
+      } catch (e) {
+        showMessage('detail-message', 'AI expansion failed', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Expand with AI';
+      }
+    });
+
+    // Generate embedding
+    document.getElementById('btn-embed').addEventListener('click', async () => {
+      if (!currentNoteId) return;
+      
+      const btn = document.getElementById('btn-embed');
+      btn.disabled = true;
+      btn.textContent = 'Generating...';
+      
+      try {
+        const res = await fetch(`${API}/notes/${currentNoteId}/embed`, { method: 'POST' });
+        if (res.ok) {
+          showMessage('detail-message', 'Embedding generated');
+          loadNote(currentNoteId);
+        } else {
+          throw new Error('Embedding failed');
+        }
+      } catch (e) {
+        showMessage('detail-message', 'Embedding generation failed', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Generate Embedding';
+      }
+    });
+
+    // Delete note
+    document.getElementById('btn-delete').addEventListener('click', async () => {
+      if (!currentNoteId) return;
+      if (!confirm('Delete this note?')) return;
+      
+      try {
+        await fetch(`${API}/notes/${currentNoteId}`, { method: 'DELETE' });
+        currentNoteId = null;
+        document.getElementById('note-detail').classList.remove('active');
+        document.getElementById('note-placeholder').style.display = 'block';
+        loadNotes();
+        showMessage('create-message', 'Note deleted');
+      } catch (e) {
+        showMessage('detail-message', 'Failed to delete', 'error');
+      }
+    });
+
+    // Escape HTML
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Initialize
+    checkHealth();
+    loadNotes();
+    setInterval(checkHealth, 30000);
+  </script>
+</body>
+</html>
+
